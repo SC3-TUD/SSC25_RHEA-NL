@@ -1,0 +1,66 @@
+# ====================== #
+#   GLOBAL DEFAULTS      #
+# ====================== #
+global_sample: &global_sample
+  use_sample: true
+  sample_size: 3000
+  runs: 10
+
+# # =============================== #
+# #   BASELINE SANITY SCENARIO     #
+# # =============================== #
+
+# # Scenario 0: Baseline equilibrium (used in model.py, no need to rerun)
+# baseline_equilibrium:
+#   <<: *global_sample
+#   runs: 10
+#   update_income: false
+
+# # =============================== #
+# #   OBJECTIVE FLOOD RISK (0.02)   #
+# # =============================== #
+
+# Scenario S1a: Objective perception, 1:50 flood, no NbS, low demand = 1
+S1a: &S1a
+  <<: *global_sample
+  runs: 100
+  flood_probability_scenario: 0.02
+  buyer_util_method: EU_v1_Dutch
+  use_RP_bias: false
+  use_uniform_res_time: false
+  use_mortgage_debt: true
+  seller_mode: Probabilistic
+  failure_adjustment: 0.05
+  max_failure_adjustment: 0.1
+  listing_time_discount: 0.02
+  price_margin_bounds: [-0.05, 0.05]
+
+# Scenario S1b: Objective perception, 1:50 flood, no NbS, high demand = 2
+S1b: &S1b
+  <<: *S1a
+  buyer_demand: 2
+
+# Scenario S1c: Objective perception, 1:50 flood, no NbS, high demand = 2, dynamic income
+S1c: &S1c
+  <<: *S1b
+  update_income: true
+
+# Scenario 1d: Beta bias, 1:50 flood, no NbS, high demand = 2, dynamic income
+S1d: &S1d
+  <<: *S1c
+  use_RP_bias: true
+  RP_bias_distribution: Beta
+
+# # =============================== #
+# #    OBJECTIVE FLOOD RISK (0.004) #
+# # =============================== #
+
+# Scenario 2: Beta bias, 1:250 flood, no NbS, high demand = 2, dynamic income
+S2: &S2
+  <<: *S1d
+  flood_probability_scenario: 0.004
+
+# Scenario 3: Beta bias, 1:250 flood, NbS, high demand = 2, dynamic income
+S3: &S3
+  <<: *S2
+  buyer_util_method: EU_v1_Dutch_Env
